@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Comma Splitter</title>
+<style>
+    body {
+        font-family: Arial, sans-serif;
+        background-color: #f7f8fa;
+        padding: 20px;
+    }
+    h1 {
+        color: #333;
+    }
+    .container {
+        max-width: 600px;
+        margin: auto;
+    }
+    textarea {
+        width: 100%;
+        padding: 10px;
+        margin: 10px 0;
+        resize: vertical;
+        font-size: 14px;
+    }
+    button {
+        padding: 10px 16px;
+        border: none;
+        cursor: pointer;
+        font-size: 14px;
+        border-radius: 4px;
+        margin-right: 8px;
+    }
+    #copyBtn {
+        background-color: #4CAF50;
+        color: white;
+    }
+    #copyBtn:hover {
+        background-color: #45a049;
+    }
+    #clearBtn {
+        background-color: #f44336;
+        color: white;
+    }
+    #clearBtn:hover {
+        background-color: #d32f2f;
+    }
+    #copyMessage {
+        color: green;
+        margin-top: 8px;
+        display: none;
+    }
+</style>
+</head>
+<body>
+
+<div class="container">
+    <h1>Bot Comma Splitter</h1>
+    <label for="inputText">Input Text:</label>
+    <textarea id="inputText" rows="4" placeholder="Enter text here..."></textarea>
+
+    <label for="outputText">Output:</label>
+    <textarea id="outputText" rows="6" readonly></textarea>
+    <br>
+    <button id="copyBtn">Copy to Clipboard</button>
+    <button id="clearBtn">Clear</button>
+    <div id="copyMessage">Copied to clipboard!</div>
+</div>
+
+<script>
+    const inputText = document.getElementById('inputText');
+    const outputText = document.getElementById('outputText');
+    const copyBtn = document.getElementById('copyBtn');
+    const clearBtn = document.getElementById('clearBtn');
+    const copyMessage = document.getElementById('copyMessage');
+
+    inputText.addEventListener('input', () => {
+        let text = inputText.value;
+        let parts = text.split(/,(?!\s*(?:llc|inc)\b)/i).map(s => s.trim());
+        outputText.value = parts.map(p => p ? "• " + p : "").join("\n");
+    });
+
+    copyBtn.addEventListener('click', () => {
+        const cleanedText = outputText.value.trim();
+        
+        if (navigator.clipboard) {
+            navigator.clipboard.writeText(cleanedText).then(() => {
+                copyMessage.style.display = 'block';
+                setTimeout(() => {
+                    copyMessage.style.display = 'none';
+                }, 5000);
+            });
+        } else {
+            outputText.value = cleanedText;
+            outputText.select();
+            document.execCommand('copy');
+            copyMessage.style.display = 'block';
+            setTimeout(() => {
+                copyMessage.style.display = 'none';
+            }, 5000);
+        }
+    });
+
+    clearBtn.addEventListener('click', () => {
+        inputText.value = '';
+        outputText.value = '';
+    });
+</script>
+
+</body>
+</html>
